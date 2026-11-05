@@ -49,7 +49,7 @@ capbox exec -- sh -c 'test -x /opt/mssql/bin/sqlservr && /opt/mssql/bin/sqlservr
 在**宿主**设置强密码变量（勿提交 git、勿贴进聊天）：
 
 ```sh
-export MSSQL_SA_PASSWORD='ReplaceWith_YourStrongP@ss1'   # 换成你自己的；须满足策略
+export MSSQL_SA_PASSWORD='REPLACE_ME_StrongPass1!'   # 占位符：换成你自己的强密码；须满足策略；勿提交 git
 : "${MSSQL_SA_PASSWORD:?请先设置 MSSQL_SA_PASSWORD}"
 ```
 
