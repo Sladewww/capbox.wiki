@@ -1,5 +1,7 @@
 # PostgreSQL
 
+上级：[服务](服务)
+
 在 CapBox 里跑 PostgreSQL：数据落在 `/workspace`，用 `capbox service` 托管。对照 CLI 0.3.0；包名因发行版而异。
 
 相关：[服务运维](服务运维) · [备份与恢复](备份与恢复) · [网络与端口](网络与端口) · [组合场景](组合场景) · [排障](排障)
@@ -187,4 +189,4 @@ capbox service stop postgres
 # rm -f .capbox/services/postgres.env
 ```
 
-返回：[Home](Home) · [组合场景](组合场景) · [排障](排障)
+返回：[服务](服务) · [Home](Home) · [组合场景](组合场景) · [排障](排障)

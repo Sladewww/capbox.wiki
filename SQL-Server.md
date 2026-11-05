@@ -1,5 +1,7 @@
 # SQL Server（Ubuntu）
 
+上级：[服务](服务)
+
 Microsoft SQL Server on Linux **面向 Ubuntu**。Alpine / musl **不要**安装官方 `mssql-server`。
 
 约束来自微软文档与 CapBox 实测（Ubuntu rootfs + `mssql-server` / `mssql-tools18`）。CLI：CapBox 0.3.0。
@@ -188,4 +190,4 @@ capbox service stop mssql
 # rm -f .capbox/services/mssql.env .secrets/mssql_sa
 ```
 
-返回：[Home](Home) · [排障](排障)
+返回：[服务](服务) · [Home](Home) · [排障](排障)

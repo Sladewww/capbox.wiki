@@ -15,7 +15,7 @@ CapBox 是工作区内持久化的 **root Linux** 环境（`bwrap` + user namesp
 3. [工作区与文件系统](工作区与文件系统) — `/workspace`、rootfs、`cp`、隐藏与 bind
 4. [服务运维](服务运维) — `.env` 键、READY/健康检查、重启、DEPENDS_ON
 5. [网络与端口](网络与端口) — `open` / `none` / `restricted`、PUBLISH
-6. 挑一个服务实操：[PostgreSQL](PostgreSQL) 或 [Nginx-与-Apache](Nginx-与-Apache)
+6. 打开 [服务](服务) 索引，挑一页实操（如 [PostgreSQL](PostgreSQL) / [Nginx](Nginx)）
 7. [资源限额](资源限额) · [安全与用户](安全与用户) · [备份与恢复](备份与恢复)
 8. [组合场景](组合场景) · [配方](配方) · [FAQ](FAQ) · [排障](排障)
 
@@ -23,7 +23,9 @@ CapBox 是工作区内持久化的 **root Linux** 环境（`bwrap` + user namesp
 
 ## 手册索引
 
-### 入门与平台
+### 平台
+
+完整列表见 **[平台](平台)**。
 
 | 页面 | 内容 |
 |------|------|
@@ -39,14 +41,19 @@ CapBox 是工作区内持久化的 **root Linux** 环境（`bwrap` + user namesp
 | [FAQ](FAQ) | 高频问答 |
 | [排障](排障) | doctor、日志、常见失败表 |
 
-### 服务手册
+### 服务
+
+每种中间件单独一页，入口见 **[服务](服务)**。
 
 | 页面 | 内容 |
 |------|------|
 | [PostgreSQL](PostgreSQL) | initdb、`pg_hba`、远程访问、CRUD、备份 |
 | [SQL-Server](SQL-Server) | **仅 Ubuntu**；EULA、密码、内存、排序规则、数据目录 |
-| [Nginx-与-Apache](Nginx-与-Apache) | 静态站、反向代理、vhost |
-| [MariaDB-与-缓存](MariaDB-与-缓存) | MariaDB 授权、Redis AUTH/持久化、Memcached 约束 |
+| [Nginx](Nginx) | 静态站、反向代理 |
+| [Apache](Apache) | DocumentRoot / vhost |
+| [MariaDB](MariaDB) | 初始化、授权、备份 |
+| [Redis](Redis) | AUTH、RDB/AOF |
+| [Memcached](Memcached) | 内存缓存约束 |
 | [SSH](SSH) | sshd、密钥、`REQUIRE_IDMAP` |
 | [组合场景](组合场景) | Nginx 反代 + Python + PostgreSQL |
 

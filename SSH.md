@@ -1,5 +1,7 @@
 # SSH（sshd）
 
+上级：[服务](服务)
+
 慢测使用独立 `sshd_config`、主机密钥与客户端 ed25519，并设置 **`REQUIRE_IDMAP=1`**（需要 multi UID 映射与 `setgroups`）。先 `capbox doctor`，确认 UID 映射为 **multi**。
 
 相关：[安全与用户](安全与用户) · [服务运维](服务运维) · [网络与端口](网络与端口) · [排障](排障)
@@ -115,4 +117,4 @@ capbox service stop sshd
 # rm -f .capbox/services/sshd.env
 ```
 
-返回：[Home](Home) · [安全与用户](安全与用户) · [排障](排障)
+返回：[服务](服务) · [Home](Home) · [安全与用户](安全与用户) · [排障](排障)
