@@ -1,0 +1,7 @@
+.capbox/
+svc/
+.secrets/
+backups/
+pg/
+*.tgz
+os-release

@@ -1,31 +1,45 @@
 # SSH（sshd）
 
-慢测使用独立 `sshd_config`、主机密钥与客户端 ed25519 密钥，并设置 **`REQUIRE_IDMAP=1`**（需要 multi UID 映射与 `setgroups`）。先跑 `capbox doctor`，确认 UID 映射为 **multi**。
+慢测使用独立 `sshd_config`、主机密钥与客户端 ed25519，并设置 **`REQUIRE_IDMAP=1`**（需要 multi UID 映射与 `setgroups`）。先 `capbox doctor`，确认 UID 映射为 **multi**。
+
+相关：[安全与用户](安全与用户) · [服务运维](服务运维) · [网络与端口](网络与端口) · [排障](排障)
+
+## 前置：idmap
+
+```sh
+capbox config get CAPBOX_IDMAP
+capbox doctor
+```
+
+期望：UID 映射 **multi**。若为 single/blocked：
+
+```sh
+# 宿主安装 uidmap，并保证 /etc/subuid /etc/subgid 有映射范围
+capbox config set CAPBOX_IDMAP auto
+capbox doctor
+```
+
+`CAPBOX_IDMAP=on` 在不可用时直接失败（不假装多用户）。详见 [安全与用户](安全与用户)。
 
 ## 安装
 
 ```sh
 # Ubuntu
 capbox pkg install openssh-server openssh-client
-
 # Alpine
 capbox pkg install openssh openssh-server
-```
 
-```sh
 capbox exec -- test -x /usr/sbin/sshd
-capbox doctor   # UID 映射应为 multi
 ```
 
 ## 准备密钥与配置
 
 ```sh
 mkdir -p svc/sshd
-# 主机密钥（仅本机开发）
 capbox exec -- ssh-keygen -t ed25519 -N '' -f /workspace/svc/sshd/host_ed25519_key
-# 客户端密钥
 capbox exec -- ssh-keygen -t ed25519 -N '' -f /workspace/svc/sshd/client_ed25519_key
 cp -f svc/sshd/client_ed25519_key.pub svc/sshd/authorized_keys
+chmod 600 svc/sshd/client_ed25519_key svc/sshd/host_ed25519_key
 
 cat > svc/sshd/sshd_config <<'CFG'
 Port 12222
@@ -41,7 +55,6 @@ StrictModes no
 Subsystem sftp internal-sftp
 CFG
 
-# 授权文件也放到 root 的默认位置（双保险；配置已指向工作区 authorized_keys）
 capbox exec -- sh -c '
   mkdir -p /root/.ssh
   chmod 700 /root/.ssh
@@ -50,7 +63,7 @@ capbox exec -- sh -c '
 '
 ```
 
-**不要**把私钥提交到 git；将 `svc/sshd/*_key`（无 `.pub`）加入 `.gitignore`。
+**不要**把私钥提交到 git；将无 `.pub` 的密钥文件加入 `.gitignore`。
 
 ## 服务定义
 
@@ -62,10 +75,12 @@ CWD=/
 REQUIRE_IDMAP=1
 READY_TCP=127.0.0.1:12222
 READY_TIMEOUT=20
+RESTART=on-failure
+STOP_TIMEOUT=10
 ENV
 ```
 
-`REQUIRE_IDMAP=1`：若当前不是 multi，`service start` 会失败并给出诊断（见 `capbox service` / doctor）。
+`REQUIRE_IDMAP=1`：非 multi 时 start 失败并诊断。
 
 ## 启停与验证
 
@@ -73,11 +88,9 @@ ENV
 capbox service start sshd
 capbox service status sshd
 
-# 宿主侧（若已装 openssh 客户端）
 ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
   -i svc/sshd/client_ed25519_key -p 12222 root@127.0.0.1 'echo CapBoxSSH_OK'
 
-# 或容器内自测
 capbox exec -- ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
   -i /workspace/svc/sshd/client_ed25519_key -p 12222 root@127.0.0.1 'echo CapBoxSSH_OK'
 
@@ -85,11 +98,14 @@ capbox service logs sshd -n 50
 capbox service stop sshd
 ```
 
+期望：输出 `CapBoxSSH_OK`。
+
 ## 安全说明
 
-- 仅 `127.0.0.1:12222`；密码登录关闭。
-- 开发用 `StrictModes no`；收紧时需正确目录权限与宿主密钥权限。
-- single-UID 回退下不要指望完整 `sshd` 用户切换；先解决 idmap。
+- 仅 `127.0.0.1:12222`；密码登录关闭
+- 开发用 `StrictModes no`；收紧时修正目录/密钥权限
+- single-UID 不要指望完整 sshd 用户切换
+- 可配合 `CAPBOX_FS_HIDE=.ssh` 降低其它服务看见密钥目录的风险
 
 ## 清理
 
@@ -99,4 +115,4 @@ capbox service stop sshd
 # rm -f .capbox/services/sshd.env
 ```
 
-返回：[Home](Home) · [排障](排障)
+返回：[Home](Home) · [安全与用户](安全与用户) · [排障](排障)

@@ -1,0 +1,58 @@
+# FAQ
+
+相关：[排障](排障) · [快速开始](快速开始) · [服务运维](服务运维)
+
+## 和 Docker 什么关系？
+
+CapBox 用 `bwrap` + user namespace，状态是工作区里的普通目录（`.capbox/os/...`），不是 Docker daemon / 镜像仓库工作流。没有 `docker run` 兼容层。
+
+## 必须先 `capbox up` 才能跑服务吗？
+
+**不必。** `capbox service start` 使用独立 bwrap。`up` 用于需要跨多次 `exec --daemon` 共享的常驻整机。
+
+## 为什么 `exec --daemon` 返回 3？
+
+守护容器未运行。用后台任务起 `capbox up`，或改用 `service`。
+
+## 宿主 `curl 127.0.0.1:端口` 失败？
+
+1. `capbox config get CAPBOX_NET` 是否为 `none`
+2. 服务是否监听 `127.0.0.1`（或你连的地址）
+3. `capbox service status/logs`
+4. `ss -lntu | head`
+
+见 [网络与端口](网络与端口)。
+
+## 可以 `nohup` 在一次性 `exec` 里起守护吗？
+
+**不能指望。** 在 DSH/带 `--die-with-parent` 的调用里，调用结束会杀整棵进程树。用 `capbox service` 或后台托管的 `capbox up`。
+
+## Alpine 能装 SQL Server 吗？
+
+**不能**按官方 `mssql-server` 路径安装。用 Ubuntu：见 [SQL-Server](SQL-Server) · [发行版对比](发行版对比)。
+
+## 密码写哪？
+
+不要写进 Wiki、git、聊天。用宿主环境变量或 `/workspace/.secrets/`（权限 `0600` + ignore）。服务 `CMD` 里 `cat` 读取。
+
+## `chown Invalid argument`？
+
+常见于 single-UID。看 `capbox doctor` 的 idmap。`CAPBOX_IDMAP=auto/on` 且 multi 时 apt postinst 更可能成功。
+
+## 如何看是否真的限额成功？
+
+`capbox metrics` / `doctor`。无 cgroup 时 `warn` 可能只用近似 `prlimit`；`DISK_MAX` 不可用会标 `unavailable`。见 [资源限额](资源限额)。
+
+## 如何完全重置？
+
+```sh
+capbox service list
+# 逐个 stop
+capbox down 2>/dev/null || true
+capbox clean --all
+capbox init --distro alpine
+```
+
+业务数据在 `/workspace` 下的目录不会被 `clean --all` 自动删掉（只删当前 distro rootfs/缓存相关）；删数据请显式 `rm`。
+
+返回：[Home](Home) · [排障](排障)
