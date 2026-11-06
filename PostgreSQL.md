@@ -2,7 +2,7 @@
 
 上级：[服务](服务)
 
-在 CapBox 里跑 PostgreSQL：数据落在 `/workspace`，用 `capbox service` 托管。对照 CLI 0.3.0；包名因发行版而异。
+在 CapBox 里跑 PostgreSQL：数据落在 `/workspace`，用 `capbox service` 托管。对照 CLI 0.3.2；包名因发行版而异。
 
 相关：[服务运维](服务运维) · [备份与恢复](备份与恢复) · [网络与端口](网络与端口) · [组合场景](组合场景) · [排障](排障)
 
