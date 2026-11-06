@@ -2,9 +2,9 @@
 
 CapBox 是工作区内持久化的 **root Linux** 环境（`bwrap` + user namespace）。状态都在项目下的 `.capbox/`；容器内 `/workspace` 就是宿主项目目录。
 
-本 Wiki 面向 **可复制的运维手册**：从 `init` 到服务启停、连通验证、备份快照、资源与安全。命令对照 CapBox **0.3.3** CLI（`capbox --help` / 各子命令 `--help`）与仓库慢测 `test/slow/run-slow.sh`。**不要发明 flag**；不确定时跑帮助。
+本 Wiki 面向 **可复制的运维手册**：从 `init` 到服务启停、连通验证、备份快照、资源与安全。命令对照 CapBox **0.3.4** CLI（`capbox --help` / 各子命令 `--help`）与仓库慢测 `test/slow/run-slow.sh`。**不要发明 flag**；不确定时跑帮助。
 
-仓库：[Sladewww/capbox](https://github.com/Sladewww/capbox) · 发行版：[v0.3.3](https://github.com/Sladewww/capbox/releases/tag/v0.3.3)
+仓库：[Sladewww/capbox](https://github.com/Sladewww/capbox) · 发行版：[v0.3.4](https://github.com/Sladewww/capbox/releases/tag/v0.3.4)
 
 ---
 
