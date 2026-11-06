@@ -33,7 +33,7 @@ CapBox 是工作区内持久化的 **root Linux** 环境（`bwrap` + user namesp
 | [发行版对比](发行版对比) | Alpine / Ubuntu、包管理、适用场景 |
 | [工作区与文件系统](工作区与文件系统) | 目录契约、`cp`、FS_HIDE / FS_BINDS、clean |
 | [服务运维](服务运维) | service 全生命周期与 `.env` 键表 |
-| [网络与端口](网络与端口) | CAPBOX_NET、端口互通、PUBLISH |
+| [网络与端口](网络与端口) | CAPBOX_NET、allowlist、端口互通、PUBLISH |
 | [资源限额](资源限额) | MEMORY/CPU/PIDS/DISK、warn/require、metrics |
 | [安全与用户](安全与用户) | 安全档、UID/GID、idmap、审计 |
 | [备份与恢复](备份与恢复) | 数据目录、snapshot、image export/import |

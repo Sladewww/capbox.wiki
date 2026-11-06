@@ -37,11 +37,11 @@ CapBox 用 `bwrap` + user namespace，状态是工作区里的普通目录（`.c
 
 ## `chown Invalid argument`？
 
-常见于 single-UID。看 `capbox doctor` 的 idmap。`CAPBOX_IDMAP=auto/on` 且 multi 时 apt postinst 更可能成功。
+常见于 single-UID。看 `capbox doctor` 的 idmap。`auto` 能 multi 就用 multi，否则诚实回退 single。`on` 在映射不可用时直接失败，不会假装多用户。multi 时 apt postinst 更可能成功。
 
 ## 如何看是否真的限额成功？
 
-`capbox metrics` / `doctor`。无 cgroup 时 `warn` 可能只用近似 `prlimit`；`DISK_MAX` 不可用会标 `unavailable`。见 [资源限额](资源限额)。
+`capbox metrics` / `doctor`。无 cgroup 时 `warn` 可能只用近似 `prlimit`；`DISK_MAX` 不可用会标 `unavailable`。配额盘在 guest `/var/lib/capbox-data`，镜像在 `.capbox/state/disk/`，不会改 rootfs 挂载。见 [资源限额](资源限额)。
 
 ## 如何完全重置？
 
