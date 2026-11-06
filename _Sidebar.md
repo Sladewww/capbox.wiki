@@ -29,4 +29,4 @@
 - [FAQ](FAQ)
 - [排障](排障)
 
-[仓库](https://github.com/Sladewww/capbox) · [v0.3.2](https://github.com/Sladewww/capbox/releases/tag/v0.3.2)
+[仓库](https://github.com/Sladewww/capbox) · [v0.3.3](https://github.com/Sladewww/capbox/releases/tag/v0.3.3)

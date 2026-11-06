@@ -4,7 +4,7 @@
 
 Microsoft SQL Server on Linux **面向 Ubuntu**。Alpine / musl **不要**安装官方 `mssql-server`。
 
-约束来自微软文档与 CapBox 实测（Ubuntu rootfs + `mssql-server` / `mssql-tools18`）。CLI：CapBox 0.3.2。
+约束来自微软文档与 CapBox 实测（Ubuntu rootfs + `mssql-server` / `mssql-tools18`）。CLI：CapBox 0.3.3。
 
 相关：[发行版对比](发行版对比) · [资源限额](资源限额) · [安全与用户](安全与用户) · [备份与恢复](备份与恢复) · [排障](排障)
 
