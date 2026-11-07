@@ -33,7 +33,7 @@ CapBox 用 `bwrap` + user namespace，状态是工作区里的普通目录（`.c
 
 ## 密码写哪？
 
-不要写进 Wiki、git、聊天。用宿主环境变量或 `/workspace/.secrets/`（权限 `0600` + ignore）。服务 `CMD` 里 `cat` 读取。
+不要写进 Wiki、git、聊天。宿主环境默认不会传入 guest。需要给服务提供秘密时应明确控制可见范围；工作区中的 `.secrets/` 即使是 `0600` 且被 Git 忽略，也仍可能被 guest 读取。见 [安全与用户](安全与用户)。
 
 ## `chown Invalid argument`？
 
@@ -42,6 +42,10 @@ CapBox 用 `bwrap` + user namespace，状态是工作区里的普通目录（`.c
 ## 如何看是否真的限额成功？
 
 `capbox metrics` / `doctor`。无 cgroup 时 `warn` 可能只用近似 `prlimit`；`DISK_MAX` 不可用会标 `unavailable`。配额盘在 guest `/var/lib/capbox-data`，镜像在 `.capbox/state/disk/`，不会改 rootfs 挂载。见 [资源限额](资源限额)。
+
+## 更新 PATH 后为什么还是旧版？
+
+已有项目有自己的 `.capbox/bin`、`.capbox/lib`，只更新模板不够。先用旧 CLI 停服，再更新每个项目；见 [升级迁移](升级迁移)。
 
 ## 如何完全重置？
 

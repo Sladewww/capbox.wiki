@@ -1,50 +1,46 @@
 # PostgreSQL
 
-上级：[服务](服务)
+用于独立开发工作区的 PostgreSQL 服务。先完成 [快速开始](快速开始)，并阅读 [服务运维](服务运维) 与 [安全与用户](安全与用户)。
 
-在 CapBox 里跑 PostgreSQL：数据落在 `/workspace`，用 `capbox service` 托管。对照 CLI 0.3.4；包名因发行版而异。
+## 身份与前置条件
 
-相关：[服务运维](服务运维) · [备份与恢复](备份与恢复) · [网络与端口](网络与端口) · [组合场景](组合场景) · [排障](排障)
-
-## 发行版与包名
-
-| | Alpine | Ubuntu |
-|--|--------|--------|
-| 服务器 | `postgresql16`（或仓库提供的 `postgresqlNN`） | `postgresql` / `postgresql-16` |
-| 客户端 | `postgresql16-client` | `postgresql-client` 等 |
+PostgreSQL 的 `initdb` 和服务器必须由非 root 用户运行，见 [PostgreSQL 官方 initdb 文档](https://www.postgresql.org/docs/current/app-initdb.html)。本页使用 guest `postgres` 用户，需要真实多 UID 映射：宿主安装 uidmap、配置 subuid/subgid，并由 `doctor` 确认 multi。single UID 不满足本页要求，不要把初始化错误当作成功。
 
 ```sh
-# Alpine
+capbox config set CAPBOX_IDMAP on
+capbox doctor
+```
+
+多 UID 模式会影响 `--disable-userns`，应限于受信任的开发服务；不要直接套用到不可信 agent 的工作区。本页配置已对照 CLI，未作为 0.3.5 发布测试重跑完整数据库生命周期。
+
+## 1. 安装
+
+```sh
+# Alpine v3.24（main/community 中的包按当前索引提供）
 capbox pkg install postgresql16 postgresql16-client
-
-# Ubuntu
-capbox pkg install postgresql postgresql-client
-
-capbox exec -- sh -c 'command -v initdb; command -v postgres; command -v psql; ls /usr/lib/postgresql/*/bin 2>/dev/null | head'
+# Ubuntu 改为：capbox pkg install postgresql postgresql-client
+capbox exec -- id postgres
 ```
 
-期望：能解析到 `initdb`/`postgres`/`psql`（Ubuntu 可能仅在 `/usr/lib/postgresql/*/bin`）。
+Alpine 包来源：[官方 v3.24 community 索引](https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/)。Ubuntu 的二进制可能在 `/usr/lib/postgresql/*/bin`，以下脚本同时探测 PATH 和该路径。
 
-## 初始化数据目录
+## 2. 初始化新的数据目录
+
+只对新目录执行；已有数据库先备份并按原主版本维护。数据目录的宿主数字属主会对应 subordinate UID，日常管理用 guest `postgres` 身份。
 
 ```sh
-mkdir -p pg/data pg/run pg/logs
-capbox exec -- sh -c '
-  set -e
-  if [ ! -f /workspace/pg/data/PG_VERSION ]; then
-    INITDB=$(command -v initdb || true)
-    [ -n "$INITDB" ] || INITDB=$(ls /usr/lib/postgresql/*/bin/initdb 2>/dev/null | head -n1)
-    "$INITDB" -D /workspace/pg/data --auth-local=trust --auth-host=scram-sha-256 --username=postgres
-  fi
+capbox exec -- sh -eu -c '
+  test ! -e /workspace/pg/data/PG_VERSION
+  mkdir -p /workspace/pg/data /workspace/pg/run /workspace/pg/logs
+  chown postgres:postgres /workspace/pg/data /workspace/pg/run /workspace/pg/logs
+  chmod 700 /workspace/pg/data
 '
-```
-
-期望：出现 `pg/data/PG_VERSION`。
-
-### postgresql.conf（本机端口 15432）
-
-```sh
-cat >> pg/data/postgresql.conf <<'CONF'
+capbox exec --user postgres -- sh -eu -c '
+  INITDB=$(command -v initdb || true)
+  [ -n "$INITDB" ] || INITDB=$(ls /usr/lib/postgresql/*/bin/initdb | head -n1)
+  "$INITDB" -D /workspace/pg/data --auth-local=peer --auth-host=scram-sha-256 --username=postgres
+'
+capbox exec --user postgres -- sh -c 'cat >> /workspace/pg/data/postgresql.conf' <<'CONF'
 listen_addresses = '127.0.0.1'
 port = 15432
 unix_socket_directories = '/workspace/pg/run'
@@ -53,140 +49,51 @@ log_directory = '/workspace/pg/logs'
 CONF
 ```
 
-### pg_hba.conf：本机开发 vs 收紧
+本地 Unix socket 使用 peer 身份认证，TCP 使用 SCRAM；无需临时开放无密码 trust。guest root 对该数据库仍处于信任边界内，不能借数据库用户来隔离已控制整个 guest 的代码。
 
-**开发（仅本机回环，trust）**：
-
-```sh
-cat > pg/data/pg_hba.conf <<'HBA'
-# TYPE  DATABASE  USER  ADDRESS       METHOD
-local   all       all                 trust
-host    all       all   127.0.0.1/32  trust
-host    all       all   ::1/128       trust
-HBA
-```
-
-**收紧（scram；密码勿写入仓库）**：
-
-```sh
-# 1) 先用临时 trust 启动一次，创建角色密码，再改回 scram
-cat > pg/data/pg_hba.conf <<'HBA'
-local   all       all                 trust
-host    all       all   127.0.0.1/32  scram-sha-256
-host    all       all   ::1/128       scram-sha-256
-HBA
-```
-
-设置密码（在宿主准备变量，**不要**把真实密码贴进聊天或 git）：
-
-```sh
-# 占位：换成你自己的强密码
-export PGPASSWORD_PLACEHOLDER='Replace_Me_With_Your_Own_1'
-capbox exec -- psql -h 127.0.0.1 -p 15432 -U postgres -d postgres -c \
-  "ALTER USER postgres PASSWORD '${PGPASSWORD_PLACEHOLDER}';"
-unset PGPASSWORD_PLACEHOLDER
-```
-
-### “远程”访问说明
-
-CapBox 默认 `CAPBOX_NET=open` 共享宿主网络。`listen_addresses='127.0.0.1'` 时：
-
-- **同一宿主**上的进程可连 `127.0.0.1:15432`
-- **不是**把数据库暴露到局域网；若改 `0.0.0.0` + `pg_hba` 放行其它网段，你必须自己清楚暴露面与防火墙
-
-局域网示例（高风险，仅说明写法）：
-
-```sh
-# listen_addresses = '*'   # 或具体网卡 IP —— 慎用
-# host all all 192.168.0.0/16 scram-sha-256
-```
-
-## 服务定义与启停
+## 3. 定义与启动
 
 ```sh
 mkdir -p .capbox/services
-PG_BIN=$(capbox exec -- sh -c 'command -v postgres || ls /usr/lib/postgresql/*/bin/postgres 2>/dev/null | head -n1')
-printf '%s\n' \
-  "CMD='mkdir -p /workspace/pg/run /workspace/pg/logs; exec ${PG_BIN} -D /workspace/pg/data'" \
-  'CWD=/' \
-  'READY_TCP=127.0.0.1:15432' \
-  'READY_TIMEOUT=60' \
-  'RESTART=on-failure' \
-  'RESTART_MAX=3' \
-  'STOP_TIMEOUT=20' \
-  > .capbox/services/postgres.env
-
+cat > .capbox/services/postgres.env <<'ENV'
+CMD='PG_BIN=$(command -v postgres || ls /usr/lib/postgresql/*/bin/postgres | head -n1); exec "$PG_BIN" -D /workspace/pg/data'
+USER=postgres
+CWD=/
+NET=open
+REQUIRE_IDMAP=1
+READY_TCP=127.0.0.1:15432
+READY_TIMEOUT=60
+STOP_TIMEOUT=20
+RESTART=on-failure
+RESTART_MAX=3
+ENV
 capbox service start postgres
 capbox service status postgres
 capbox service logs postgres -n 40
-capbox service list
 ```
 
-期望：`READY_TCP` 通过；`status` 显示运行中。
+`NET=open` 共享宿主网络；这里仅监听回环。TCP 就绪只验证端口可达，不代表已验证数据库认证。
 
-## 连通与 CRUD
+## 4. 查询与密码
 
 ```sh
-capbox exec -- psql -h 127.0.0.1 -p 15432 -U postgres -d postgres -c "SELECT version();"
-
-# 宿主（open 网络下）
-psql -h 127.0.0.1 -p 15432 -U postgres -d postgres -c "SELECT 1;" 2>/dev/null || \
-  echo '宿主未装 psql 时可只用 capbox exec'
-
-capbox exec -- psql -h 127.0.0.1 -p 15432 -U postgres -d postgres <<'SQL'
-CREATE DATABASE capbox;
-\c capbox
-CREATE TABLE IF NOT EXISTS items(id INT PRIMARY KEY, name TEXT);
-INSERT INTO items(id, name) VALUES (1, 'PostgreSQL inside CapBox')
-  ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
-SELECT name FROM items WHERE id = 1;
-SQL
+capbox exec --user postgres -- psql -h /workspace/pg/run -p 15432 -U postgres -d postgres -c 'SELECT version();'
+# 交互式设置密码，避免在命令文本或 SQL 拼接中嵌入真实密码：
+capbox exec --user postgres -- psql -h /workspace/pg/run -p 15432 -U postgres -d postgres -c '\password postgres'
+# TCP 连接时由客户端提示输入密码：
+capbox exec -- psql -W -h 127.0.0.1 -p 15432 -U postgres -d postgres -c 'SELECT 1;'
 ```
 
-期望：`PostgreSQL inside CapBox`。
+应用应使用专用数据库角色和最小授权。不要把数据库口令写进 `.env`、Wiki 或仓库，也不要为连接方便把 `pg_hba.conf` 改成全网 trust。
 
-## 备份 / 恢复
+## 5. 备份与停止
 
 ```sh
 mkdir -p backups
-capbox exec -- pg_dump -h 127.0.0.1 -p 15432 -U postgres capbox > backups/capbox.sql
-# 恢复：
-# capbox exec -- psql -h 127.0.0.1 -p 15432 -U postgres -d postgres -c 'CREATE DATABASE capbox;'
-# capbox exec -- psql -h 127.0.0.1 -p 15432 -U postgres -d capbox < backups/capbox.sql
-
-# 物理拷贝前先 stop
+capbox exec --user postgres -- pg_dump -h /workspace/pg/run -p 15432 -U postgres -d postgres > backups/postgres.sql
 capbox service stop postgres
-tar -czf backups/pg-data.tgz pg/data
-capbox service start postgres
 ```
 
-也可用 [备份与恢复](备份与恢复) 的 `snapshot` 保护 rootfs（不含 `pg/data` 若在 workspace）。
+业务数据在 `pg/data/`，socket 在 `pg/run/`，数据库日志在 `pg/logs/`；supervisor 输出通过 `service logs` 读取。rootfs snapshot 不包含工作区中的 `pg/data`。跨 PostgreSQL 主版本迁移使用数据库支持的升级或逻辑导出流程，不直接复用数据目录。
 
-## 资源建议
-
-```sh
-capbox config get CAPBOX_MEMORY_MAX
-# 较大库时可：
-# capbox config set CAPBOX_MEMORY_MAX 1G
-capbox metrics
-```
-
-## 持久化路径
-
-| 路径 | 用途 |
-|--|--|
-| `pg/data/` | 数据目录 |
-| `pg/run/` | Unix socket |
-| `pg/logs/` | 日志 |
-| `.capbox/run/services/postgres/` | supervisor / service.log |
-
-## 清理
-
-```sh
-capbox service stop postgres
-# 保留数据：到此为止
-# rm -rf pg/data pg/run pg/logs
-# rm -f .capbox/services/postgres.env
-```
-
-返回：[服务](服务) · [Home](Home) · [组合场景](组合场景) · [排障](排障)
+返回：[服务目录](服务) · [备份与恢复](备份与恢复) · [组合场景](组合场景) · [排障](排障)
