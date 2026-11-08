@@ -45,7 +45,7 @@ CapBox 用 `bwrap` + user namespace，状态是工作区里的普通目录（`.c
 
 ## 更新 PATH 后为什么还是旧版？
 
-已有项目有自己的 `.capbox/bin`、`.capbox/lib`，只更新模板不够。先用旧 CLI 停服，再更新每个项目；见 [升级迁移](升级迁移)。
+已有项目有自己的 `.capbox/bin`、`.capbox/lib`，只更新模板不够。先用旧 CLI 停任务和服务，再用新模板的 upgrade check/apply 更新每个项目；见 [升级迁移](升级迁移)。
 
 ## 如何完全重置？
 

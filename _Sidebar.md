@@ -1,11 +1,14 @@
-**CapBox v0.3.5**
+**CapBox v0.4.0**
 
-[首页](Home) · [下载](https://github.com/Sladewww/capbox/releases/tag/v0.3.5)
+[首页](Home) · [下载](https://github.com/Sladewww/capbox/releases/tag/v0.4.0)
 
 **开始使用**
 
+- [安装与预检](安装与预检)
 - [快速开始](快速开始)
 - [Agent 安全运行](Agent-安全运行)
+- [任务与隔离](任务与隔离)
+- [MCP 接入](MCP接入)
 - [升级迁移](升级迁移)
 - [发行版对比](发行版对比)
 
@@ -17,6 +20,7 @@
 - [服务运维](服务运维)
 - [备份与恢复](备份与恢复)
 - [配方](配方)
+- [环境包与包锁](环境包与包锁)
 
 **安全与帮助**
 
