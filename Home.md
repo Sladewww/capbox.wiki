@@ -4,23 +4,25 @@
 
 **当前手册：v0.4.2** · [下载发行版](https://github.com/Sladewww/capbox/releases/tag/v0.4.2) · [源码](https://github.com/Sladewww/capbox) · [升级已有项目](升级迁移)
 
-## 五分钟路径：Claude Code / Codex 外层 Linux 沙箱
+## MCP：Claude Code / Codex 外层沙箱
 
-把 CapBox 放在 Claude Code / Codex 类 Agent **前面**当外层 Linux 沙箱——无 Docker、无 KVM。日常默认：`isolated` + `untrusted` + `none`；补丁只导出、**不自动应用**；真实 API key 留在宿主。
+把 CapBox 放在 Claude Code / Codex 类 Agent 前面作外层 Linux 沙箱（无 Docker、无 KVM）。
+
+日常入口：`mcp serve`，工作区 `isolated`、profile `untrusted`、网络 `none`。补丁只导出、不自动应用。真实 API key 留在宿主（`secret set`）。
 
 1. 安装模板到业务工作区外，确认 `capbox version` → `CapBox 0.4.2`，`bwrap --version` ≥ 0.12.0，宿主 Python 3.10+。
 2. 在独立项目里：`capbox init --agent --distro alpine` → `capbox doctor`，并预装/预建 guest rootfs。
 3. 复制仓库 [`examples/mcpServers.capbox.json`](https://github.com/Sladewww/capbox/blob/v0.4.2/examples/mcpServers.capbox.json)，改成绝对路径；客户端只跑裸 `mcp serve`（不要默认加 `--net open` / `--workspace-mode shared`）。
-4. 可选：`secret set` + `CAPBOX_NET_ALLOW` + 显式 `--net restricted`（仍保持 isolated / untrusted）。
-5. 用 `capbox_policy` / `capbox_execute` / `capbox_status` / `capbox_diff` 跑通一次；diff **永不自动落地**。
+4. 可选：`secret set` + `CAPBOX_NET_ALLOW` + 显式 `--net restricted`（工作区与 profile 仍用上面的日常入口）。
+5. 用 `capbox_policy` / `capbox_execute` / `capbox_status` / `capbox_diff` 跑通一次。`capbox_diff` 只导出。
 
-逐步说明与信任底线见 [MCP 接入](MCP接入)；权威步骤：[docs/envkit.md · Five-minute path](https://github.com/Sladewww/capbox/blob/v0.4.2/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
+逐步说明见 [MCP 接入](MCP接入)。英文细节：[docs/envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.4.2/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
 
 ## 从目标开始
 
 | 我想…… | 阅读 | 得到什么 |
 |---|---|---|
-| 五分钟接入 Agent | [MCP 接入](MCP接入) · [快速开始](快速开始) | Claude Code / Codex 外层沙箱入口 |
+| 给 Agent 接 MCP | [MCP 接入](MCP接入) · [快速开始](快速开始) | Claude Code / Codex 外层沙箱入口 |
 | 安装并检查宿主 | [安装与预检](安装与预检) · [快速开始](快速开始) | 依赖报告、安装计划、第一个命令 |
 | 让 Agent 执行并审阅修改 | [Agent 安全运行](Agent-安全运行) · [任务与隔离](任务与隔离) | 任务 ID、日志游标、隔离副本与 diff |
 | 从 MCP 客户端调用 | [MCP 接入](MCP接入) | 固定工作区与策略的六个 stdio 工具 |
@@ -34,7 +36,7 @@
 | 边界 | 实际含义 |
 |---|---|
 | 内核与身份 | guest root 不等于宿主 root；共用内核，不提供虚拟机边界 |
-| 文件 | 普通 `/workspace` 可写；`--isolate` 支持 Git 脏树与非 Git 目录遍历，导出 diff **不自动应用** |
+| 文件 | 普通 `/workspace` 可写；`--isolate` 支持 Git 脏树与非 Git 目录遍历；导出的 diff 不自动应用 |
 | 网络 | 普通初始化为 compat/open；Agent 预设与 MCP 默认无网络；装包有明确的单次出网例外 |
 | 凭据 | 真实 API key 只在宿主（`secret set`）；guest 仅见占位符；见 [安全与用户](安全与用户) |
 | 资源 | 额度需显式配置，执行依赖宿主委派；预检报告不把请求值当成已经生效 |

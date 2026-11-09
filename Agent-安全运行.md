@@ -4,7 +4,9 @@
 
 [首页](Home) / 开始使用 · 相关：[安全与用户](安全与用户) · [资源限额](资源限额)
 
-从 CLI 保存任务 ID、按字节重连日志并在副本中导出 diff，见 [任务与隔离](任务与隔离)；客户端配置与 **Claude Code / Codex 五分钟路径** 见 [MCP 接入](MCP接入)。默认任务命令使用当前项目配置；MCP 日常默认 **isolated / untrusted / none**，工具不能抬高策略。`--isolate` 支持 Git 与非 Git；`task diff` / `capbox_diff` **不自动应用**补丁。
+CLI 任务 ID、按字节重连日志、隔离 diff：见 [任务与隔离](任务与隔离)。
+MCP 客户端配置：见 [MCP 接入](MCP接入)。
+默认任务命令使用当前项目配置。MCP 日常入口是 `mcp serve`（`isolated` / `untrusted` / `none`）；工具不能抬高策略。`--isolate` 支持 Git 与非 Git。`task diff` / `capbox_diff` 只导出补丁。
 
 ## 创建预设
 
