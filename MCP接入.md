@@ -4,7 +4,7 @@
 
 ## Claude Code / Codex 外层沙箱
 
-按下面步骤把 CapBox 接到 stdio MCP 客户端。英文逐步说明：[docs/envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.4.2/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
+按下面步骤把 CapBox 接到 stdio MCP 客户端。同路径的仓库文档：[docs/envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.4.2/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
 
 日常：`mcp serve` → 工作区 `isolated`、profile `untrusted`、网络 `none`。工具不能抬高策略或改 root。真实 API key 只在宿主（`secret set`）；guest 只见占位符。`isolated` 与 CLI `--isolate` 相同（Git 脏树 / 非 Git 遍历 / overlay 合并）。
 

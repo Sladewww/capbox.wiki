@@ -4,6 +4,8 @@
 
 **当前手册：v0.4.2** · [下载发行版](https://github.com/Sladewww/capbox/releases/tag/v0.4.2) · [源码](https://github.com/Sladewww/capbox) · [升级已有项目](升级迁移)
 
+文档语言：[`README.md`](https://github.com/Sladewww/capbox/blob/v0.4.2/README.md) 英文 · [`README.zh-CN.md`](https://github.com/Sladewww/capbox/blob/v0.4.2/README.zh-CN.md) 中文 · [`docs/`](https://github.com/Sladewww/capbox/tree/v0.4.2/docs) 中文。本 Wiki 与中文文档对齐。
+
 ## MCP：Claude Code / Codex 外层沙箱
 
 把 CapBox 放在 Claude Code / Codex 类 Agent 前面作外层 Linux 沙箱（无 Docker、无 KVM）。
@@ -16,7 +18,7 @@
 4. 可选：`secret set` + `CAPBOX_NET_ALLOW` + 显式 `--net restricted`（工作区与 profile 仍用上面的日常入口）。
 5. 用 `capbox_policy` / `capbox_execute` / `capbox_status` / `capbox_diff` 跑通一次。`capbox_diff` 只导出。
 
-逐步说明见 [MCP 接入](MCP接入)。英文细节：[docs/envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.4.2/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
+逐步说明见 [MCP 接入](MCP接入)。仓库文档：[docs/envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.4.2/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
 
 ## 从目标开始
 
