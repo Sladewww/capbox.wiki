@@ -22,7 +22,7 @@ capbox --root /path/to/project config set CAPBOX_NET_ALLOW api.example.com
 也可参考 [`examples/mcpServers.capbox.restricted.json`](https://github.com/Sladewww/capbox/blob/v0.4.2/examples/mcpServers.capbox.restricted.json)。
 
 5. 在客户端跑通：`capbox_policy` → `capbox_execute` → `capbox_status` / `capbox_logs`；需要时 `capbox_cancel`。`capbox_diff` 只导出补丁，不自动应用。
-6. 日常循环到此为止。加宽网络或 shared 工作区是显式 opt-in；nsjail / macOS / 托管运行时不在范围。
+6. 更宽网络或 `--workspace-mode shared` 只能在启动参数里显式打开。不支持 nsjail、macOS、托管运行时。
 
 ## 日常启动
 
