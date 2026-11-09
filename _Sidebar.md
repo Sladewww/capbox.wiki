@@ -1,14 +1,14 @@
-**CapBox v0.4.0**
+**CapBox v0.4.2**
 
-[首页](Home) · [下载](https://github.com/Sladewww/capbox/releases/tag/v0.4.0)
+[首页](Home) · [下载](https://github.com/Sladewww/capbox/releases/tag/v0.4.2)
 
 **开始使用**
 
 - [安装与预检](安装与预检)
 - [快速开始](快速开始)
+- [MCP 接入](MCP接入) ← 五分钟外层沙箱
 - [Agent 安全运行](Agent-安全运行)
 - [任务与隔离](任务与隔离)
-- [MCP 接入](MCP接入)
 - [升级迁移](升级迁移)
 - [发行版对比](发行版对比)
 

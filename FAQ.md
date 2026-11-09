@@ -59,4 +59,13 @@ capbox init --distro alpine
 
 业务数据在 `/workspace` 下的目录不会被 `clean --all` 自动删掉（只删当前 distro rootfs/缓存相关）；删数据请显式 `rm`。
 
+
+## 怎么给 Claude Code / Codex 接 CapBox？
+
+走 [MCP 接入](MCP接入) 顶部的五分钟路径：裸 `mcp serve`（isolated / untrusted / none），复制 `examples/mcpServers.capbox.json`。权威步骤见 [envkit.md](https://github.com/Sladewww/capbox/blob/v0.4.2/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
+
+## isolate 是否必须是 Git 仓库？
+
+**不必。** Git 根复制已跟踪 + 允许的 untracked；非 Git 目录按 CapBox 排除规则遍历普通文件。`task diff` / `capbox_diff` 只导出、不自动应用。见 [任务与隔离](任务与隔离)。
+
 返回：[Home](Home) · [排障](排障)
