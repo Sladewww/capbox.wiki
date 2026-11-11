@@ -1,6 +1,6 @@
-**CapBox v0.4.2**
+**CapBox v0.5.0**
 
-[首页](Home) · [下载](https://github.com/Sladewww/capbox/releases/tag/v0.4.2)
+[首页](Home) · [下载](https://github.com/Sladewww/capbox/releases/tag/v0.5.0)
 
 **开始使用**
 
@@ -15,6 +15,7 @@
 **配置与运维**
 
 - [工作区与文件系统](工作区与文件系统)
+- [Docker 与 OCI 镜像](Docker-OCI镜像)
 - [网络与端口](网络与端口)
 - [资源限额](资源限额)
 - [服务运维](服务运维)

@@ -6,6 +6,12 @@
 
 CapBox 用 `bwrap` + user namespace，状态是工作区里的普通目录（`.capbox/os/...`），不是 Docker daemon / 镜像仓库工作流。没有 `docker run` 兼容层。
 
+但要跑现成镜像时不必自己转换：`capbox image docker import|pull` 把 `docker save` 归档或 OCI layout 展开到 `.capbox/images/docker/<name>/`，`image docker run` 或 `exec --image` 用同一个 bwrap 启动器运行。全程不连 `docker.sock`，`pull` 只借用宿主的 `skopeo` / `crane`。见 [Docker 与 OCI 镜像](Docker-OCI镜像)。
+
+## 界面为什么是英文，怎么切中文？
+
+设 `CAPBOX_LANG=zh`，或写进项目配置：`capbox config set CAPBOX_LANG zh`。优先级是进程环境 > `config.env` > locale；未设置时只有 `zh`、`zh_CN`、`zh_CN.*` 走中文。日志类输出固定英文，`--json` 的键名与枚举也始终英文。见 [排障](排障) 的「语言」一节。
+
 ## 必须先 `capbox up` 才能跑服务吗？
 
 **不必。** `capbox service start` 使用独立 bwrap。`up` 用于需要跨多次 `exec --daemon` 共享的常驻整机。
@@ -62,7 +68,7 @@ capbox init --distro alpine
 
 ## 怎么给 Claude Code / Codex 接 CapBox？
 
-见 [MCP 接入](MCP接入)：裸 `mcp serve`，复制 `examples/mcpServers.capbox.json`。仓库文档：[envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.4.2/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
+见 [MCP 接入](MCP接入)：裸 `mcp serve`，复制 `examples/mcpServers.capbox.json`。仓库文档：[envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.5.0/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
 
 ## isolate 是否必须是 Git 仓库？
 

@@ -20,7 +20,7 @@ capbox config get CAPBOX_IDMAP
 capbox config get CAPBOX_RESOURCES_MODE
 ```
 
-| 设置 | v0.4.2 的值 | 作用 |
+| 设置 | v0.5.0 的值 | 作用 |
 |---|---|---|
 | `SECURITY_PROFILE` | `untrusted` | 收紧 capability、seccomp 与敏感路径 |
 | `NET` | `none` | 默认隔离网络 |
