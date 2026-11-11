@@ -11,7 +11,7 @@ capbox config set CAPBOX_IDMAP on
 capbox doctor
 ```
 
-多 UID 模式会影响 `--disable-userns`，应限于受信任的开发服务；不要直接套用到不可信 agent 的工作区。本页配置已对照 CLI，未作为 0.3.5 发布测试重跑完整数据库生命周期。
+多 UID 模式会影响 `--disable-userns`，应限于受信任的开发服务；不要直接套用到不可信 agent 的工作区。本页配置已对照 CLI，未作为本次发布（v0.5.0）测试重跑完整数据库生命周期。
 
 ## 1. 安装
 
@@ -78,10 +78,15 @@ capbox service logs postgres -n 40
 
 ```sh
 capbox exec --user postgres -- psql -h /workspace/pg/run -p 15432 -U postgres -d postgres -c 'SELECT version();'
-# 交互式设置密码，避免在命令文本或 SQL 拼接中嵌入真实密码：
-capbox exec --user postgres -- psql -h /workspace/pg/run -p 15432 -U postgres -d postgres -c '\password postgres'
-# TCP 连接时由客户端提示输入密码：
-capbox exec -- psql -W -h 127.0.0.1 -p 15432 -U postgres -d postgres -c 'SELECT 1;'
+# 设置密码：先进交互式 psql（不要用 -c），再执行 \password
+capbox exec --user postgres -- psql -h /workspace/pg/run -p 15432 -U postgres -d postgres
+# 进入后输入：\password postgres
+# ⚠ 不要写成 `psql ... -c '\password postgres'`：-c 模式下 psql 从 stdin 读密码，
+#   非交互时读到 EOF 会当成空串，输出 "empty string is not a valid password, clearing password"
+#   并把已有密码清空。
+# TCP 连接需要密码（scram-sha-256）；无 tty 时 -W 也只会报 no password supplied，
+# 请用 PGPASSWORD 或 ~/.pgpass：
+capbox exec -- env PGPASSWORD='***' psql -h 127.0.0.1 -p 15432 -U postgres -d postgres -c 'SELECT 1;'
 ```
 
 应用应使用专用数据库角色和最小授权。不要把数据库口令写进 `.env`、Wiki 或仓库，也不要为连接方便把 `pg_hba.conf` 改成全网 trust。

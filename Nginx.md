@@ -7,7 +7,7 @@
 ## 安装
 
 ```sh
-capbox pkg install nginx
+capbox pkg install nginx curl   # curl 供下面的 guest 侧验证用
 capbox exec -- sh -c 'command -v nginx; nginx -v'
 ```
 

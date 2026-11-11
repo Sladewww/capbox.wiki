@@ -51,7 +51,9 @@ PidFile /workspace/svc/sshd/sshd.pid
 AuthorizedKeysFile /workspace/svc/sshd/authorized_keys
 PasswordAuthentication no
 KbdInteractiveAuthentication no
-UsePAM no
+# UsePAM：Alpine 默认 openssh-server 是无 PAM 构建，写这一行会打
+# "Unsupported option UsePAM"；装 openssh-server-pam 才有。Ubuntu 的包认这一项。
+# UsePAM no
 PermitRootLogin prohibit-password
 StrictModes no
 Subsystem sftp internal-sftp

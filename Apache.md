@@ -8,7 +8,7 @@
 
 | | Alpine | Ubuntu |
 |--|--------|--------|
-| 包 | `apache2` 或 `httpd` | `apache2` |
+| 包 | `apache2`（二进制叫 `/usr/sbin/httpd`，没有名为 `httpd` 的包） | `apache2` |
 
 ```sh
 capbox pkg install apache2
