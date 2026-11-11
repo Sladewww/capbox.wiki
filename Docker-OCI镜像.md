@@ -30,11 +30,11 @@ capbox image docker pull alpine:3.20 --name alpine
 capbox image docker pull ghcr.io/org/app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 ```
 
-默认白名单是 `docker.io`、`ghcr.io`、`quay.io`、`public.ecr.aws`、`registry.k8s.io`。`CAPBOX_OCI_REGISTRIES` 用逗号追加其他主机，`*` 关闭白名单。短名按 Docker Hub 规则补全（`alpine` → `docker.io/library/alpine`）。登录态用 `skopeo` / `crane` 自己的配置，CapBox 不读 `~/.docker`。拉取走宿主网络；`CAPBOX_PROXY` 仅在尚未设置 `https_proxy` 时传给这两个命令。临时 layout 超过 8GiB 会拒绝。
+默认白名单是 `docker.io`、`ghcr.io`、`quay.io`、`public.ecr.aws`、`registry.k8s.io`。`CAPBOX_OCI_REGISTRIES` 用逗号**替换**整个白名单（不是追加）：一旦设了非空值，默认的 `docker.io`/`ghcr.io`/`quay.io` 等全部失效，要保留必须显式写出，如 `docker.io,ghcr.io,example.com`；`*` 关闭白名单。短名按 Docker Hub 规则补全（`alpine` → `docker.io/library/alpine`）。登录态用 `skopeo` / `crane` 自己的配置，CapBox 不读 `~/.docker`。拉取走宿主网络；`CAPBOX_PROXY` 仅在尚未设置 `https_proxy` 时传给这两个命令。临时 layout 超过 8GiB 会拒绝。
 
 ## 平台与层
 
-多平台镜像默认选宿主架构（`linux/amd64` 或 `linux/arm64`）。用 `--platform linux/arm64`、`--index N` 或 `--tag REF` 指定。非 Linux 镜像直接拒绝。
+多平台镜像默认选宿主架构（`linux/amd64` 或 `linux/arm64`）。`inspect` / `import` / `run` 可用 `--platform linux/arm64`、`--index N` 或 `--tag REF` 指定；**`pull` 只接受 `--platform`**。非 Linux 镜像直接拒绝。
 
 层按顺序应用，包括 OCI whiteout（`.wh.<name>` 删除下层文件，`.wh..wh..opq` 清空目录）。绝对路径、`..`、以及会走出 rootfs 的符号链接都会拒绝。层里的设备节点与 fifo 不在宿主上创建，`/dev` 仍由 bwrap 提供。导入时不做数字属主映射，文件属主是执行导入的用户；没有多 UID 映射时，这与现有 rootfs 的单 UID 边界一致。
 

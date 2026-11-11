@@ -9,12 +9,12 @@
 日常：`mcp serve` → 工作区 `isolated`、profile `untrusted`、网络 `none`。工具不能抬高策略或改 root。真实 API key 只在宿主（`secret set`）；guest 只见占位符。`isolated` 与 CLI `--isolate` 相同（Git 脏树 / 非 Git 遍历 / overlay 合并）。
 
 1. 模板装在业务工作区外并加入 `PATH`；确认 `capbox version`（`CapBox 0.5.0`）、`bwrap --version` ≥ 0.12.0；MCP 需要宿主 Python 3.10+。
-2. 独立项目：`capbox init --agent --distro alpine` → `capbox doctor`；再预建 rootfs（recipe / 已知 Alpine rootfs），否则 `execute` 无 guest 可跑。
+2. 独立项目：`capbox init --agent --distro alpine`（这一步会下载并解包 rootfs）→ `capbox doctor`。只有裸 `bootstrap` 才没有 rootfs，需再 `init` 或 `recipe apply`。
 3. 复制 [`examples/mcpServers.capbox.json`](https://github.com/Sladewww/capbox/blob/v0.5.0/examples/mcpServers.capbox.json)，替换两个绝对路径；Claude Code / Codex / 其它 stdio MCP 客户端指向它。日常路径用裸 `mcp serve`，不要加 `--net open` 或 `--workspace-mode shared`。
 4. 可选宿主密钥（仅当 Agent 必须打 allowlist HTTPS API）：
 
 ```sh
-printf '%s' "$PROVIDER_API_KEY" | capbox --root /path/to/project secret set provider --value-stdin
+printf '%s' "$PROVIDER_API_KEY" | capbox --root /path/to/project secret set --custom --host api.example.com --env PROVIDER_API_KEY --name provider --value-stdin
 capbox --root /path/to/project config set CAPBOX_NET_ALLOW api.example.com
 # 客户端 args：mcp serve --net restricted（工作区与 profile 仍用日常入口）
 ```
