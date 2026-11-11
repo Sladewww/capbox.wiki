@@ -41,7 +41,7 @@ CLI 的用户可见输出支持中文和英文，由 `CAPBOX_LANG=zh|en` 控制�
 | 边界 | 实际含义 |
 |---|---|
 | 内核与身份 | guest root 不等于宿主 root；共用内核，不提供虚拟机边界 |
-| 文件 | 普通 `/workspace` 可写；`--isolate` 支持 Git 脏树与非 Git 目录遍历；导出的 diff 不自动应用 |
+| 文件 | 普通 `/workspace` 可写；`task start --isolate` 支持 Git 脏树与非 Git 目录遍历；导出的 diff 不自动应用 |
 | 网络 | 普通初始化为 compat/open；Agent 预设与 MCP 默认无网络；装包有明确的单次出网例外 |
 | 凭据 | 真实 API key 只在宿主（`secret set`）；guest 仅见占位符；见 [安全与用户](安全与用户) |
 | 资源 | 额度需显式配置，执行依赖宿主委派；预检报告不把请求值当成已经生效 |
