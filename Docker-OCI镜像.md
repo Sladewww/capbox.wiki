@@ -58,6 +58,23 @@ capbox exec --image alpine --profile untrusted -- sh -c 'id; cat /etc/os-release
 - 需要宿主 Python 3.10+；`pull` 还需要 `skopeo` 或 `crane`。`.tar.zst` 与 zstd 层需要宿主有 `zstd`。
 - 不可信镜像加 `--profile untrusted` 或 `--profile strict`。`compat` 仍是全 capability、无 seccomp。
 - `image docker rm` 与 `--force` 重导入会先 `chmod -R u+w` 再删，只读目录（如 `0555` 的 `/usr/lib64`）也能删掉。
-- 导入的镜像独立于 `os/<distro>/`：`clean --all`、`image import --force`、`CAPBOX_DISTRO` 切换都不会动它；要回收空间得显式 `image docker rm`。
+- 镜像落 `.capbox/images/docker/<name>/`，和 `os/<distro>/` 是两套目录。`clean --all` 只清 rootfs 与缓存，不动镜像；rootfs 侧的 `image import --force` 与切 `CAPBOX_DISTRO` 也不影响它。要回收空间得显式 `image docker rm`。
+- 拉取走宿主网络，登录态用 `skopeo` / `crane` 自己的配置。CapBox 不读 `~/.docker`，也不替你传凭据。临时 layout 与层解压各有 8GiB 上限，超出直接拒绝。
+
+## 退出码与两处易混行为
+
+| 情况 | 行为 |
+|---|---|
+| `exec --image` 的镜像没有 `/bin/sh` | 报错，退出 **4** |
+| 同名镜像已存在且未加 `--force` | 拒绝导入，退出非 0 |
+| registry 不在白名单 | 拒绝拉取 |
+| 镜像 `os` 不是 linux | 拒绝导入 |
+
+`exec --image` 与 `image docker run` 对 OCI 配置的处理不同，别当成等价：
+
+- `run` 套用镜像的 `Entrypoint` / `Cmd` / `User` / `WorkingDir` / `Env`。
+- `exec --image` 只换这一次的 rootfs，**不套用** OCI 的 `Env` 与 `Entrypoint`，命令就是你写的那条；安全档沿用项目当前配置，除非你显式传 `--profile`。
+
+实测（镜像带 `IMAGE_ENV=hello-from-image`）：`image docker run ... --entrypoint /bin/sh -- -c 'echo $IMAGE_ENV'` 打印 `hello-from-image`；同样内容走 `exec --image` 则是空值。
 
 返回：[Home](Home) · [资源限额](资源限额) · [排障](排障)

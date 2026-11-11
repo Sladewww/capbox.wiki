@@ -10,7 +10,7 @@ CapBox 用 `bwrap` + user namespace，状态是工作区里的普通目录（`.c
 
 ## 界面为什么是英文，怎么切中文？
 
-设 `CAPBOX_LANG=zh`，或写进项目配置：`capbox config set CAPBOX_LANG zh`。优先级是进程环境 > `config.env` > locale；未设置时只有 `zh`、`zh_CN`、`zh_CN.*` 走中文。日志类输出固定英文，`--json` 的键名与枚举也始终英文。见 [排障](排障) 的「语言」一节。
+设 `CAPBOX_LANG=zh`，或写进项目配置：`capbox config set CAPBOX_LANG zh`。优先级是进程环境 > `config.env` > locale。注意显式值和 locale 兜底规则不同：`CAPBOX_LANG=zh_TW` 这类不支持的显式值会报错退出 2，而 `LANG=zh_TW`、`LANG=C` 只是静默回落到英文。日志类输出固定英文，`--json` 的键名与枚举也始终英文。见 [排障](排障) 的「语言」一节。
 
 ## 必须先 `capbox up` 才能跑服务吗？
 
