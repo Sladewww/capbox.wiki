@@ -68,10 +68,18 @@ capbox init --distro alpine
 
 ## 怎么给 Claude Code / Codex 接 CapBox？
 
-见 [MCP 接入](MCP接入)：裸 `mcp serve`，复制 `examples/mcpServers.capbox.json`。仓库文档：[envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.5.0/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
+见 [MCP 接入](MCP接入)：裸 `mcp serve`，复制 `examples/mcpServers.capbox.json`。仓库文档：[envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.5.2/docs/envkit.md#5-外层-linux-沙箱路径claude-code--codex)。
 
 ## isolate 是否必须是 Git 仓库？
 
 **不必。** Git 根复制已跟踪 + 允许的 untracked；非 Git 目录按 CapBox 排除规则遍历普通文件。`task diff` / `capbox_diff` 只导出、不自动应用。见 [任务与隔离](任务与隔离)。
+
+## 任务跑完了，宿主重启后还能继续吗？
+
+不能直接续跑。任务进程属于宿主上的监督器，宿主重启或运行时清理之后就没了。能留的是证据和归档：`capbox audit query --task-id ID` 从项目审计流查已记录的策略、终态和退出码；`capbox task checkpoint` 把已结束的隔离任务工作树、合并后的 rootfs 与策略存成目录，在新项目用 `task restore` 起一个新任务接着做。归档是一次性人工动作，不是内存检查点；恢复要求同架构，新项目由本地 CLI 重建。
+
+## `task diff` 会不会把密钥导出去？
+
+默认只导出补丁，不外发任何东西；补丁要不要给别人看由你决定。想先把关就加 `--scan-secrets`：只扫新增行里的 GitHub token 与常见私钥起始标记，命中时退出 3 且不给补丁。它能减少误发，但不是完整的秘密识别——上下文行、删除行和别的密钥格式都不在范围内。
 
 返回：[Home](Home) · [排障](排障)

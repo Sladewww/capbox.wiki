@@ -4,13 +4,13 @@
 
 ## Claude Code / Codex 外层沙箱
 
-按下面步骤把 CapBox 接到 stdio MCP 客户端。同路径的仓库文档：[docs/envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.5.0/docs/envkit.md#5-five-minute-path-capbox-as-an-outer-linux-sandbox-claude-code--codex)。
+按下面步骤把 CapBox 接到 stdio MCP 客户端。同路径的仓库文档：[docs/envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.5.2/docs/envkit.md#5-外层-linux-沙箱路径claude-code--codex)。
 
 日常：`mcp serve` → 工作区 `isolated`、profile `untrusted`、网络 `none`。工具不能抬高策略或改 root。真实 API key 只在宿主（`secret set`）；guest 只见占位符。`isolated` 与 CLI `--isolate` 相同（Git 脏树 / 非 Git 遍历 / overlay 合并）。
 
-1. 模板装在业务工作区外并加入 `PATH`；确认 `capbox version`（`CapBox 0.5.0`）、`bwrap --version` ≥ 0.12.0；MCP 需要宿主 Python 3.10+。
+1. 模板装在业务工作区外并加入 `PATH`；确认 `capbox version`（`CapBox 0.5.2`）、`bwrap --version` ≥ 0.12.0；MCP 需要宿主 Python 3.10+。
 2. 独立项目：`capbox init --agent --distro alpine`（这一步会下载并解包 rootfs）→ `capbox doctor`。只有裸 `bootstrap` 才没有 rootfs，需再 `init` 或 `recipe apply`。
-3. 复制 [`examples/mcpServers.capbox.json`](https://github.com/Sladewww/capbox/blob/v0.5.0/examples/mcpServers.capbox.json)，替换两个绝对路径；Claude Code / Codex / 其它 stdio MCP 客户端指向它。日常路径用裸 `mcp serve`，不要加 `--net open` 或 `--workspace-mode shared`。
+3. 复制 [`examples/mcpServers.capbox.json`](https://github.com/Sladewww/capbox/blob/v0.5.2/examples/mcpServers.capbox.json)，替换两个绝对路径；Claude Code / Codex / 其它 stdio MCP 客户端指向它。日常路径用裸 `mcp serve`，不要加 `--net open` 或 `--workspace-mode shared`。
 4. 可选宿主密钥（仅当 Agent 必须打 allowlist HTTPS API）：
 
 ```sh
@@ -19,10 +19,12 @@ capbox --root /path/to/project config set CAPBOX_NET_ALLOW api.example.com
 # 客户端 args：mcp serve --net restricted（工作区与 profile 仍用日常入口）
 ```
 
-也可参考 [`examples/mcpServers.capbox.restricted.json`](https://github.com/Sladewww/capbox/blob/v0.5.0/examples/mcpServers.capbox.restricted.json)。
+也可参考 [`examples/mcpServers.capbox.restricted.json`](https://github.com/Sladewww/capbox/blob/v0.5.2/examples/mcpServers.capbox.restricted.json)。
 
 5. 在客户端跑通：`capbox_policy` → `capbox_execute` → `capbox_status` / `capbox_logs`；需要时 `capbox_cancel`。`capbox_diff` 只导出补丁，不自动应用。
 6. 更宽网络或 `--workspace-mode shared` 只能在启动参数里显式打开。不支持 nsjail、macOS、托管运行时。
+
+隔离模式下 `execute` 还能收窄写入与出站：`workspace_readonly: true` 加 `write_dirs: ["build","output"]` 只开放这些目录；`net_allow` 在 `restricted` 基础上按任务收窄，规则必须落在宿主 `CAPBOX_NET_ALLOW` 内。工具仍不能抬高策略或改 root。
 
 ## 日常启动
 
@@ -65,4 +67,4 @@ capbox --root /path/to/project mcp serve --net restricted
 
 MCP 连接关闭不会主动取消已接受任务。task_id 是 CapBox 工具结果，不是 MCP 可选 task-augmented 协议。日志、补丁及其中指令始终视作不可信任务数据。
 
-[完整接口](https://github.com/Sladewww/capbox/blob/v0.5.0/docs/envkit.md) · [凭据代理](https://github.com/Sladewww/capbox/blob/v0.5.0/docs/credentials.md) · [安全边界](安全与用户)
+[完整接口](https://github.com/Sladewww/capbox/blob/v0.5.2/docs/envkit.md) · [凭据代理](https://github.com/Sladewww/capbox/blob/v0.5.2/docs/credentials.md) · [安全边界](安全与用户)

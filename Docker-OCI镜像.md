@@ -53,6 +53,16 @@ capbox image docker run alpine.tar --cwd /tmp -- uname -a
 capbox exec --image alpine --profile untrusted -- sh -c 'id; cat /etc/os-release'
 ```
 
+写入落点要说清：`exec --image` 的改动**直接落在 `.capbox/images/docker/<name>/rootfs`**，不是一次性的上层副本。命令结束后改动仍保留，下次 `exec --image` 还在。要还原镜像就重新 `image docker import --force`。
+
+RPM 系的镜像里跑包操作被打断（超时、进程被杀、两个操作挨太近）会留下未完成事务，之后报 `rpmdb: BDB0113` 或 `cannot open Packages database`。同一份 rootfs 上一次只跑一个包操作；已经坏了就在 guest 内按顺序修：
+
+```sh
+capbox exec --image NAME -- sh -c 'rm -f /var/lib/rpm/__db* && rpm --rebuilddb && yum-complete-transaction --cleanup-only'
+```
+
+`yum check` 报同一个包多版本并存时再跑 `package-cleanup --cleandupes`（来自 `yum-utils`）。`centos:7` 官方镜像自带一条构建期未完成的卸载事务（`yum history` 里标记为 `E<`），先跑上面三步再装包。
+
 ## 限制
 
 - 需要宿主 Python 3.10+；`pull` 还需要 `skopeo` 或 `crane`。`.tar.zst` 与 zstd 层需要宿主有 `zstd`。
