@@ -11,7 +11,7 @@ capbox config set CAPBOX_IDMAP on
 capbox doctor
 ```
 
-多 UID 模式会影响 `--disable-userns`，应限于受信任的开发服务；不要直接套用到不可信 agent 的工作区。本页配置已对照 CLI，未作为本次发布（v0.5.2）测试重跑完整数据库生命周期。
+多 UID 模式会影响 `--disable-userns`，应限于受信任的开发服务；不要直接套用到不可信 agent 的工作区。本页配置已对照 CLI，未作为本次发布（v0.6.0）测试重跑完整数据库生命周期。
 
 ## 1. 安装
 

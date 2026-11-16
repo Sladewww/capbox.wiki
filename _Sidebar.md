@@ -1,6 +1,6 @@
-**CapBox v0.5.2**
+**CapBox v0.6.0**
 
-[首页](Home) · [下载](https://github.com/Sladewww/capbox/releases/tag/v0.5.2)
+[首页](Home) · [下载](https://github.com/Sladewww/capbox/releases/tag/v0.6.0)
 
 **开始使用**
 

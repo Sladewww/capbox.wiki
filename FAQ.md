@@ -68,7 +68,7 @@ capbox init --distro alpine
 
 ## 怎么给 Claude Code / Codex 接 CapBox？
 
-见 [MCP 接入](MCP接入)：裸 `mcp serve`，复制 `examples/mcpServers.capbox.json`。仓库文档：[envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.5.2/docs/envkit.md#5-外层-linux-沙箱路径claude-code--codex)。
+见 [MCP 接入](MCP接入)：裸 `mcp serve`，复制 `examples/mcpServers.capbox.json`。仓库文档：[envkit.md §5](https://github.com/Sladewww/capbox/blob/v0.6.0/docs/envkit.md#5-外层-linux-沙箱路径claude-code--codex)。
 
 ## isolate 是否必须是 Git 仓库？
 

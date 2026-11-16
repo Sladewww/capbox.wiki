@@ -55,6 +55,10 @@ capbox exec --net none -- sh -c 'echo offline task'
 
 `pkg install/update` 有本次装包出网例外。`restricted` 是 HTTP(S) 代理白名单，应用必须使用代理；它不提供通用 TCP 路由。需要开放网络的其它操作应单次声明 `--net`，不要为了一个下载任务长期切换为 `open`。
 
+## 隔离任务由可信模板锁定
+
+0.6.0 起，隔离任务与 MCP 走可信模板提交的启动器：固定 `strict`、单 UID、rootfs 只读，并在放行命令前核对最终的 Bubblewrap 进程；核对结果写进任务状态、审计与 `doctor --agent`。隔离任务默认离线，只有显式 `--net restricted` 才启用模板根目录 `agent-network.allow` 里的白名单，`--net-allow` 只能收窄。凭据注入也要模板显式授权：模板根目录的 `agent-credentials.allow` 每行一个已保存的凭据标识（如 `service:openai`），占位符只在配置的请求头上、经校验的 HTTPS 中被替换。普通 CLI 路径的策略不变。
+
 ## 收窄隔离任务的写入与出站
 
 隔离副本默认可写整个工作树。只让任务写它该写的目录：
@@ -65,6 +69,16 @@ capbox task start --isolate --workspace-readonly --write-dir build --write-dir o
 ```
 
 `--write-dir` 可重复，只接受已存在的项目相对目录，其后代也可写；一个都不给就是整个工作树只读。含符号链接的路径、受保护路径、与 `FS_HIDE` 相交的范围、已配置的 `FS_BINDS` 和显式 `IDMAP=on` 都会被拒绝。该模式用单 UID 映射并去掉挂载管理权限。
+
+只让任务看到它该读的文件：
+
+```sh
+mkdir -p build
+capbox task start --isolate --input src --input Makefile --write-dir build -- \
+  make BUILD_DIR=build
+```
+
+给出 `--input` 时工作树自动只读，只有 `--write-dir` 目录可写。宿主可在模板根目录写 `agent-inputs.json` 限定允许范围（最多 256 项，配置与请求各有限），范围外的路径会被拒绝。详见 [任务与隔离](任务与隔离)。
 
 受限网络还可以按任务收窄：
 
